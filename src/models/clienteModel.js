@@ -1,5 +1,4 @@
 const { sql, getConnection } = require("../config/db");
-const bcrypt = require('bcrypt');
 
 const clienteModel = {
     /**
@@ -100,10 +99,6 @@ const clienteModel = {
         try {
 
             const pool = await getConnection();
-
-            const saltRounds = 10;
-
-            const senhaCriptografada = bcrypt.hashSync(senhaCliente, saltRounds);
 
             const querySQL = `
                 INSERT INTO Clientes (nomeCliente, cpfCliente, emailCliente, senhaCliente)
