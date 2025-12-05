@@ -1,4 +1,5 @@
 const { sql, getConnection } = require("../config/db");
+const bcrypt = require('bcrypt');
 
 const clienteModel = {
     /**
@@ -95,19 +96,25 @@ const clienteModel = {
      * @throws Mostra no console e propaga o erro caso a inserção falhe.
      * 
      */
-    adicionarClientes: async (nomeCliente, cpfCliente) => {
+    adicionarClientes: async (nomeCliente, cpfCliente, emailCliente, senhaCliente) => {
         try {
 
             const pool = await getConnection();
 
+            const saltRounds = 10;
+
+            const senhaCriptografada = bcrypt.hashSync(senhaCliente, saltRounds);
+
             const querySQL = `
-                INSERT INTO Clientes (nomeCliente, cpfCliente)
-                VALUES (@nomeCliente, @cpfCliente)
+                INSERT INTO Clientes (nomeCliente, cpfCliente, emailCliente, senhaCliente)
+                VALUES (@nomeCliente, @cpfCliente, @emailCliente, @senhaCliente)
             `
 
             await pool.request()
                 .input("nomeCliente", sql.VarChar(100), nomeCliente)
                 .input("cpfCliente", sql.Char(11), cpfCliente)
+                .input("emailCliente", sql.VarChar(200), emailCliente)
+                .input("senhaCliente", sql.VarChar(255), senhaCriptografada)
                 .query(querySQL);
 
 
