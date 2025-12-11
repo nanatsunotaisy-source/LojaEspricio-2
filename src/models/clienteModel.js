@@ -95,6 +95,27 @@ const clienteModel = {
      * @throws Mostra no console e propaga o erro caso a inserção falhe.
      * 
      */
+
+    buscarEmailOrCpf: async (cpfCliente , emailCliente)=> {
+        try {
+            const pool = await getConnection();
+
+            let querySQL = "SELECT * FROM Clientes WHERE cpfCliente = @cpfCliente OR emailCliente = @emailCliente";
+
+            const result = await pool
+            .request()
+            .input("cpfCliente", sql.Char(11), cpfCliente)
+            .input("emailCliente", sql.VarChar(200), emailCliente)
+            .query(querySQL);
+
+            return result.recordset;
+        } catch (error) {
+            console.error("Erro ao buscar cliente", error);
+            throw error;
+        }
+    },
+
+
     adicionarClientes: async (nomeCliente, cpfCliente, emailCliente, senhaCliente) => {
         try {
 
@@ -109,7 +130,8 @@ const clienteModel = {
                 .input("nomeCliente", sql.VarChar(100), nomeCliente)
                 .input("cpfCliente", sql.Char(11), cpfCliente)
                 .input("emailCliente", sql.VarChar(200), emailCliente)
-                .input("senhaCliente", sql.VarChar(255), senhaCriptografada)
+                .input("senhaCliente", sql.VarChar(255), senhaCliente
+            )
                 .query(querySQL);
 
 
